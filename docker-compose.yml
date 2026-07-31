@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# DevAtlas — local development infrastructure
+#
+# PHILOSOPHY
+#   Docker runs the things that are painful to install and must be identical
+#   for every developer (PostgreSQL). It does NOT run the application during
+#   day-to-day development — containerising Spring Boot and Vite costs you
+#   DevTools restart and Vite HMR, turning a 1-second feedback loop into 40.
+#
+#   Backend  -> run natively:  cd backend  && ./mvnw spring-boot:run
+#   Frontend -> run natively:  cd frontend && npm run dev
+#
+# USAGE
+#   docker compose up -d                    # Postgres only (the daily driver)
+#   docker compose --profile tools up -d    # + pgAdmin on http://localhost:5050
+#   docker compose ps                       # health status
+#   docker compose logs -f postgres         # tail logs
+#   docker compose down                     # stop, keep data
+#   docker compose down -v                  # stop and DESTROY the data volume
+#
+# NOTE
+#   Application services (backend/frontend) are intentionally absent until
+#   their Dockerfiles exist. Declaring services that point at a missing build
+#   context yields a compose file that cannot start. They arrive with the
+#   `full` profile in ROADMAP Phase 10 (Production Release).
+# ---------------------------------------------------------------------------
+
+name: devatlas
+
+services:
+  # -------------------------------------------------------------------------
+  # PostgreSQL — system of record for the lesson catalog, quizzes and user
+  # progress. Schema is owned exclusively by Flyway (never Hibernate ddl-auto).
+  # -------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: devatlas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-devatlas}
+      POSTGRES_USER: ${POSTGRES_USER:-devatlas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devatlas}
+      # Deterministic collation so ORDER BY behaves identically on every
+      # machine, regardless of the host OS locale.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      # Host port is overridable: if you already run Postgres on 5432, set
+      # POSTGRES_PORT=5433 in .env rather than stopping your local server.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Lets dependent services wait for "actually accepting queries" rather
+      # than merely "container process started".
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-devatlas} -d ${POSTGRES_DB:-devatlas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - devatlas-net
+
+  # -------------------------------------------------------------------------
+  # pgAdmin — optional database GUI. Opt-in via `--profile tools` so it never
+  # costs memory during a normal `docker compose up`.
+  # -------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: devatlas-pgadmin
+    restart: unless-stopped
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@devatlas.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - devatlas-net
+
+volumes:
+  postgres-data:
+    name: devatlas-postgres-data
+  pgadmin-data:
+    name: devatlas-pgadmin-data
+
+networks:
+  devatlas-net:
+    name: devatlas-net
+    driver: bridge

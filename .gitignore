@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# DevAtlas — repository ignore rules
+# Monorepo: /backend (Java + Maven), /frontend (Vue + Vite), /docs
+# ---------------------------------------------------------------------------
+
+# ------------------------------ Secrets ------------------------------------
+# Never commit real credentials. Only *.example templates are tracked.
+.env
+.env.*
+!.env.example
+*.local
+secrets/
+
+# ------------------------- Java / Maven / Spring ---------------------------
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+!**/.mvn/wrapper/maven-wrapper.jar
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+
+# Spring Boot local overrides (machine-specific settings stay out of git)
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# ------------------------------- Node / Vue --------------------------------
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.vite-inspect/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Test & coverage output
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+
+# ------------------------------- Docker ------------------------------------
+# Bind-mounted local volume data (named volumes live outside the repo)
+.docker-data/
+docker/**/data/
+
+# ------------------------------ IDE / Editors ------------------------------
+# VS Code: keep shared workspace config, ignore per-developer state
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.apt_generated/
+.factorypath
+.springBeans
+.sts4-cache/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/nbdist/
+.nb-gradle/
+
+# ------------------------------- OS noise ----------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------ Misc / tooling -----------------------------
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+temp/
+scratch/

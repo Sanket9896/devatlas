@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    The Spring Boot parent supplies curated, mutually-compatible versions for
+    ~500 libraries. Anything it manages is declared WITHOUT a <version> below;
+    an explicit version here means "the parent does not manage this".
+  -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.devatlas</groupId>
+  <artifactId>devatlas-backend</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>DevAtlas Backend</name>
+  <description>Interactive software engineering learning platform - API</description>
+
+  <properties>
+    <java.version>17</java.version>
+    <!-- Not managed by the Spring Boot BOM: pinned deliberately. -->
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    <springdoc.version>3.0.3</springdoc.version>
+  </properties>
+
+  <dependencies>
+    <!-- ==================== Web ==================== -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Bean Validation (Jakarta) - @Valid on request DTOs. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- ==================== Persistence ==================== -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!--
+      Flyway 10+ split database support into per-vendor modules. flyway-core
+      alone cannot migrate PostgreSQL - it fails at runtime with "Unsupported
+      Database". This second artifact is not optional.
+    -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- ==================== Operations ==================== -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- OpenAPI 3 spec generation + Swagger UI. springdoc 3.x targets Boot 4.x. -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>${springdoc.version}</version>
+    </dependency>
+
+    <!-- ==================== Code generation ==================== -->
+    <!--
+      Compile-time only. `optional` stops Lombok and MapStruct's annotations
+      leaking onto the runtime classpath of anything depending on this module.
+    -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
+
+    <!-- ==================== Test ==================== -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Enables @ServiceConnection: wires a container's JDBC URL into Spring
+         automatically, replacing hand-written @DynamicPropertySource blocks. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-testcontainers</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Testcontainers 2.x renamed its modules: `postgresql` -> `testcontainers-postgresql`.
+         Versions come from the testcontainers-bom imported by the Boot parent. -->
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!--
+            THE LOMBOK + MAPSTRUCT TRAP.
+
+            Both are annotation processors. MapStruct generates mapper
+            implementations by reading getters and setters - but Lombok only
+            creates those during its own processing round. Get the order wrong
+            and MapStruct sees a class with no accessors, so it silently
+            generates mappers whose methods return null. It compiles. It just
+            does not work.
+
+            Declaring annotationProcessorPaths explicitly also DISABLES
+            classpath processor discovery, so this list is the whole truth.
+
+            Order is load-bearing:
+              1. lombok                   - generates the accessors
+              2. lombok-mapstruct-binding - makes the two aware of each other
+              3. mapstruct-processor      - reads the accessors, writes mappers
+          -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok-mapstruct-binding</artifactId>
+              <version>${lombok-mapstruct-binding.version}</version>
+            </path>
+            <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>mapstruct-processor</artifactId>
+              <version>${mapstruct.version}</version>
+            </path>
+          </annotationProcessorPaths>
+          <compilerArgs>
+            <!-- Fail the build on an unmapped target property instead of
+                 quietly leaving a field null at runtime. -->
+            <arg>-Amapstruct.unmappedTargetPolicy=ERROR</arg>
+            <!-- Generated mappers become Spring beans, injectable by constructor. -->
+            <arg>-Amapstruct.defaultComponentModel=spring</arg>
+            <!-- All lint checks EXCEPT `processing`: Spring's own annotations
+                 are claimed by no annotation processor, which is normal and
+                 would otherwise emit a warning on every build. Noise that is
+                 always present trains you to ignore the warning output. -->
+            <arg>-Xlint:all,-processing</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <!-- Keep Lombok out of the runnable jar; it has no runtime role. -->
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(echo \"git user.email: $\\(git config user.email\\)\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:org.springframework.boot+AND+a:spring-boot-starter-parent&core=gav&rows=12&wt=json\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:org.springdoc+AND+a:springdoc-openapi-starter-webmvc-ui&core=gav&rows=8&wt=json\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:org.mapstruct+AND+a:mapstruct&core=gav&rows=6&wt=json\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:org.projectlombok+AND+a:lombok&core=gav&rows=6&wt=json\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:org.projectlombok+AND+a:lombok-mapstruct-binding&core=gav&rows=5&wt=json\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springdoc/springdoc-openapi-starter-webmvc-ui/maven-metadata.xml\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/mapstruct/mapstruct/maven-metadata.xml\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/projectlombok/lombok/maven-metadata.xml\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/testcontainers/testcontainers/maven-metadata.xml\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/4.1.0/spring-boot-dependencies-4.1.0.pom\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/3.5.16/spring-boot-dependencies-3.5.16.pom\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.1.0/spring-boot-starter-parent-4.1.0.pom\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springdoc/springdoc-openapi/3.0.3/springdoc-openapi-3.0.3.pom\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/springdoc/springdoc-openapi/2.8.17/springdoc-openapi-2.8.17.pom\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/testcontainers/testcontainers-bom/2.0.5/testcontainers-bom-2.0.5.pom\")",
+      "Bash(mvn -N -q wrapper:wrapper -Dmaven=3.9.9)",
+      "Bash(./mvnw -B clean compile)"
+    ]
+  }
+}

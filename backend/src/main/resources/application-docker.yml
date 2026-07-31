@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------------------
+# Profile: docker
+#
+# Used when the application itself runs inside a container (Phase 10). The only
+# real difference from `local` is networking: `localhost` inside a container is
+# the container, not the host, so the database is reached by its compose
+# service name over the shared bridge network.
+# ---------------------------------------------------------------------------
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:devatlas}
+
+server:
+  error:
+    include-message: always
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.devatlas: DEBUG

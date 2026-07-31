@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Profile: prod
+#
+# Hardened. Every setting here assumes the internet is hostile and that error
+# responses are read by attackers before they are read by developers.
+#
+# There are NO defaults for credentials in this file on purpose: a missing
+# environment variable must stop startup, not fall back to a known password.
+# ---------------------------------------------------------------------------
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+        highlight_sql: false
+
+server:
+  error:
+    # Never leak internals. A stack trace tells an attacker your framework
+    # versions, package layout and often your file paths.
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    # Suppress the default whitelabel page; the exception handler owns responses.
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Health only. `env` and `beans` are reconnaissance gifts.
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+springdoc:
+  # The API surface is not public documentation. Generate the spec at build
+  # time if it needs publishing; do not serve it from production.
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.devatlas: INFO
